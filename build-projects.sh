@@ -19,6 +19,10 @@ PARALLEL=5
 API_BASE="https://www.drupal.org/api-d7"
 MAINTAINERS_BASE="https://www.drupal.org/project"
 UPDATES_BASE="https://updates.drupal.org/release-history"
+# Highest known Drupal major — used to expand open-ended ">=N" core_compatibility
+# constraints (e.g. tracker declares ">=9", meaning 9, 10, 11, 12). Bump when a
+# new major ships.
+MAX_CORE=12
 
 # ─── Prereqs ─────────────────────────────────────────────────────────────
 command -v curl >/dev/null || { echo "curl required" >&2; exit 2; }
@@ -93,6 +97,7 @@ export TMPDIR API_BASE MAINTAINERS_BASE UPDATES_BASE
 # For each supported branch (per <supported_branches>) takes the NEWEST
 # release's <core_compatibility> and unions the majors — handles constraint
 # strings like "^10.2 || ^11", "~11.1", "8.x", ">=8", "&gt;=8".
+# Open-ended ">=N" constraints expand to [N..MAX_CORE].
 parse_supported_cores() {
   local xml="$1"
   [ -s "$xml" ] || { echo '[]'; return; }
@@ -117,7 +122,18 @@ parse_supported_cores() {
       }
     }
   ' | tr '|' '\n' \
-    | awk '{ if (match($0, /[0-9]+/)) print substr($0, RSTART, RLENGTH) }' \
+    | awk -v max="$MAX_CORE" '
+        {
+          if (!match($0, /[0-9]+/)) next
+          n = substr($0, RSTART, RLENGTH) + 0
+          # ">=N" / "&gt;=N" means "N and every later major" — expand to [N..max].
+          if ($0 ~ /(&gt;|>)=/) {
+            for (i = n; i <= max; i++) print i
+          } else {
+            print n
+          }
+        }
+      ' \
     | sort -un \
     | jq -R -s -c 'split("\n") | map(select(length>0) | tonumber)'
 }
@@ -243,3 +259,27 @@ jq -n \
 count=$(sed '1d; s/^window\.projectsData = //; s/;$//' "$OUTPUT_FILE" | jq '.projects | length')
 echo "" >&2
 echo "Done: $count projects → $OUTPUT_FILE" >&2
+
+# ─── Phase 5: detect projects whose issue queue migrated to GitLab ──────
+# For every project still marked issues_source=drupal.org, peek at the GitLab
+# issue tracker. Any open issues there strongly suggest drupal.org has flipped
+# the switch — the maintainer should bump issues_source to "gitlab" in the CSV.
+echo "" >&2
+echo "Checking for GitLab issue-queue migrations..." >&2
+check_gitlab_migration() {
+  local slug="$1"
+  local total
+  total=$(curl -sS --compressed --max-time 10 -D - -o /dev/null \
+    "https://git.drupalcode.org/api/v4/projects/project%2F${slug}/issues?state=opened&per_page=1" 2>/dev/null \
+    | awk 'BEGIN{IGNORECASE=1} /^x-total:/ {gsub(/\r/,""); print $2; exit}')
+  if [ -n "$total" ] && [ "$total" -gt 0 ] 2>/dev/null; then
+    printf '  ⚠ %-40s %s open GitLab issue(s) — flip issues_source to "gitlab" in %s\n' \
+      "$slug" "$total" "$SOURCE_FILE" >&2
+  fi
+}
+export -f check_gitlab_migration
+export SOURCE_FILE
+
+tail -n +2 "$SOURCE_FILE" \
+  | awk -F, '$4 != "gitlab" { gsub(/[ \r]/, "", $1); if ($1 != "") print $1 }' \
+  | xargs -n 1 -P "$PARALLEL" bash -c 'check_gitlab_migration "$1"' _

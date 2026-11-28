@@ -103,3 +103,14 @@ a:hover { text-decoration: underline; }
 .core-10 { background: #dbe9f5; color: #1e4a99; }
 .core-11 { background: #0074bd; color: #fff; }
 .core-12 { background: #ffe0ee; color: #99145a; }
+.issues-source {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.issues-source:hover { text-decoration: underline; }
+.issues-source-drupal { background: #eef2f7; color: #445; }
+.issues-source-gitlab { background: #fdecd9; color: #a04a00; }

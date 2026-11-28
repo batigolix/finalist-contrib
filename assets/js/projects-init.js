@@ -111,6 +111,21 @@
         }
       },
       {
+        id: 'issues_source',
+        name: 'Issues',
+        width: '110px',
+        formatter: (v, row) => {
+          const src = v || 'drupal.org';
+          const slug = row.cells[7].data;
+          const href = src === 'gitlab'
+            ? `https://git.drupalcode.org/project/${slug}/-/issues`
+            : `https://www.drupal.org/project/issues/${slug}`;
+          return gridjs.html(
+            `<a href="${href}" target="_blank" rel="noopener" class="issues-source issues-source-${src === 'gitlab' ? 'gitlab' : 'drupal'}">${src}</a>`
+          );
+        }
+      },
+      {
         id: 'finalist_maintainers',
         name: 'Finalist maintainers',
         sort: { compare: (a, b) => (a?.length || 0) - (b?.length || 0) },
@@ -135,12 +150,14 @@
   }).render(document.getElementById('table'));
 
   // Filter logic.
-  const activeOnly = document.getElementById('filter-active-only');
+  const activeOnly   = document.getElementById('filter-active-only');
+  const sourceSelect = document.getElementById('filter-issues-source');
   function applyFilters() {
     const k = kindSelect.value;
     const f = finalistSelect.value;
     const s = statSelect.value;
     const i = document.getElementById('filter-issues').value;
+    const src = sourceSelect.value;
     const onlyActive = activeOnly.checked;
     const filtered = allProjects.filter(p => {
       if (onlyActive && (p.status || 'active') !== 'active') return false;
@@ -149,15 +166,16 @@
       if (s && p.maintenance_status !== s) return false;
       if (i === '>0' && p.open_issues === 0) return false;
       if (i === '=0' && p.open_issues > 0) return false;
+      if (src && (p.issues_source || 'drupal.org') !== src) return false;
       return true;
     });
     grid.updateConfig({ data: filtered }).forceRender();
   }
 
-  [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues'), activeOnly]
+  [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues'), sourceSelect, activeOnly]
     .forEach(el => el.addEventListener('change', applyFilters));
   document.getElementById('filter-clear').addEventListener('click', () => {
-    [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues')]
+    [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues'), sourceSelect]
       .forEach(el => el.value = '');
     activeOnly.checked = false;
     applyFilters();
