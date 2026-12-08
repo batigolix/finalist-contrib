@@ -56,7 +56,7 @@ responsive_image_batch,active,module,gitlab
 rest_absolute_urls,active,module,drupal.org
 rest_menu_items,active,module,gitlab
 rest_menu_tree,active,module,drupal.org
-sanitize,inactive,module,drupal.org
+sanitize,active,module,drupal.org
 screenshot_api,inactive,module,drupal.org
 sdc_component_library,active,module,gitlab
 search_api_fast,active,module,gitlab
