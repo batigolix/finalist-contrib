@@ -35,14 +35,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     # Skip the workflow_run instance when the upstream build failed.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -109,6 +106,17 @@ jobs:
         with:
           path: report
 
+  # Deploy runs in a separate job to work around
+  # https://github.com/actions/deploy-pages/issues/458 — artifact metadata is
+  # not reliably visible to deploy-pages in the same job that uploads it.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
