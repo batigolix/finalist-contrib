@@ -92,7 +92,7 @@ jobs:
           HTML
 
       - name: Upload refreshed data artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: data
           path: |
