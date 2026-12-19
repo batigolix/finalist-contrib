@@ -1,0 +1,9 @@
+Tabler 1.8.4 (MIT)
+Source: npm package @tabler/core@1.8.4 (dist/css/tabler.min.css)
+Written by scripts/vendor.mjs: do not edit by hand.
+
+Only the CSS is vendored; Tabler's JS (Bootstrap bundle) is not needed.
+
+To update: Renovate bumps package.json and the vendor-sync workflow
+commits the new files to its PR. By hand: bump package.json, then run
+`npm ci && npm run vendor` and commit vendor/.

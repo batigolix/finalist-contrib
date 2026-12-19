@@ -16,3 +16,5 @@ projects-overview.json
 .claude/settings.local.json
 
 .idea
+# npm: only used to pin/update vendored libraries (see package.json)
+node_modules/

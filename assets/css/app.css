@@ -1,0 +1,131 @@
+/* AI generated */
+/*
+ * Shared stylesheet for projects/issues/mrs on top of vendor/tabler.
+ * Makes Grid.js fit inside Tabler cards (replaces the Grid.js mermaid theme).
+ * Colours only via Tabler's --tblr-* variables, so light/dark just works.
+ *
+ * CSP: Jenkins' HTML Publisher sends img-src 'self', which blocks Tabler's
+ * built-in data-URI icons. They are swapped for local SVGs in assets/img/.
+ */
+
+/* ── CSP-safe icons ───────────────────────────────────────────── */
+.form-select {
+  --tblr-control-select-bg: url("../img/chevron-down.svg");
+  --tblr-control-select-bg-dark: url("../img/chevron-down.svg");
+}
+.form-check-input { --tblr-form-check-icon: url("../img/check.svg"); }
+.btn-close { --tblr-btn-close-bg: url("../img/close.svg"); }
+
+/* ── Page chrome ──────────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-bg-surface);
+  box-shadow: var(--tblr-box-shadow);
+}
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.5rem;
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-primary);
+  color: var(--tblr-primary-fg, #fff);
+  font-weight: 700;
+}
+
+/* Clickable stat cards are <button>s: reset the button chrome. */
+button.stat-card {
+  width: 100%;
+  border: var(--tblr-card-border-width, 1px) solid var(--tblr-border-color);
+  background: var(--tblr-bg-surface);
+  color: inherit;
+  padding: 0;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+}
+.filter-chip .btn-close { width: 0.75rem; height: 0.75rem; padding: 0; }
+
+.count-link { text-decoration: none; min-width: 2rem; }
+
+/* ── Grid.js structure ────────────────────────────────────────── */
+.gridjs-container { color: inherit; }
+.gridjs-wrapper { overflow-x: auto; border-top: 1px solid var(--tblr-border-color); margin-top: 0.75rem; }
+.gridjs-table { width: 100%; min-width: 900px; table-layout: fixed; }
+
+input.gridjs-input {
+  width: 100%;
+  max-width: 22rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tblr-body-color);
+  background: var(--tblr-bg-forms);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+}
+input.gridjs-input:focus {
+  outline: 0;
+  border-color: var(--tblr-primary);
+  box-shadow: 0 0 0 0.25rem rgba(var(--tblr-primary-rgb), 0.25);
+}
+
+th.gridjs-th {
+  position: relative;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tblr-secondary);
+  background: var(--tblr-bg-surface-tertiary);
+}
+th.gridjs-th-sort { cursor: pointer; }
+th.gridjs-th-sort:hover { color: var(--tblr-body-color); }
+.gridjs-th-content { display: inline-block; max-width: calc(100% - 1.25rem); overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+
+/* Sort indicators as text glyphs instead of data-URI images (CSP). */
+button.gridjs-sort {
+  border: 0;
+  background: none;
+  padding: 0 0 0 0.35rem;
+  color: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+  opacity: 0.6;
+}
+button.gridjs-sort::after { content: "↕"; }
+button.gridjs-sort-asc,
+button.gridjs-sort-desc { opacity: 1; color: var(--tblr-primary); }
+button.gridjs-sort-asc::after { content: "↑"; }
+button.gridjs-sort-desc::after { content: "↓"; }
+
+td.gridjs-td { overflow-wrap: anywhere; }
+.gridjs-tbody .badge { white-space: normal; text-align: left; }
+
+.gridjs-footer {
+  display: flex;
+  border-top: 1px solid var(--tblr-border-color);
+}
+.gridjs-pagination {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.gridjs-pages { display: flex; gap: 0.25rem; }
+.gridjs-pages button.gridjs-spread { pointer-events: none; border-color: transparent; }
+
+.gridjs-notfound,
+.gridjs-message { padding: 2rem; text-align: center; color: var(--tblr-secondary); }
+.gridjs-loading-bar { display: none; }

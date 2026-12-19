@@ -3,62 +3,92 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <title>Finalist Drupal projecten — overzicht</title>
-  <link href="vendor/gridjs/mermaid.min.css" rel="stylesheet" />
-  <link href="assets/css/projects.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projecten — Finalist Drupal contrib</title>
+  <script src="assets/js/tabler-theme.js"></script>
+  <link href="vendor/tabler/tabler.min.css" rel="stylesheet" />
+  <link href="assets/css/app.css" rel="stylesheet" />
 </head>
 <body>
-  <h1>Finalist Drupal projecten</h1>
-  <div class="meta" id="meta">Data laden...</div>
+  <a class="visually-hidden-focusable skip-link" href="#main">Naar de inhoud</a>
+  <div class="page">
+    <header class="navbar navbar-expand-md d-print-none">
+      <div class="container-xl">
+        <span class="navbar-brand pe-3"><span class="brand-mark" aria-hidden="true">F</span>Finalist Drupal contrib</span>
+        <nav aria-label="Hoofdnavigatie">
+          <ul class="navbar-nav flex-row gap-1">
+            <li class="nav-item active"><a class="nav-link" href="projects.html" aria-current="page">Projecten</a></li>
+            <li class="nav-item"><a class="nav-link" href="issues.html">Open issues</a></li>
+            <li class="nav-item"><a class="nav-link" href="mrs.html">Open MR's</a></li>
+          </ul>
+        </nav>
+        <div class="ms-auto">
+          <button type="button" class="btn btn-ghost-secondary btn-sm" id="theme-toggle" aria-pressed="false">Donkere modus</button>
+        </div>
+      </div>
+    </header>
 
-  <nav>
-    <a href="projects.html" class="current">Projecten</a>
-    <a href="issues.html">Open issues</a>
-    <a href="mrs.html">Open MR's</a>
-  </nav>
+    <main class="page-wrapper" id="main">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="page-pretitle">Overzicht</div>
+          <h1 class="page-title">Projecten</h1>
+          <div class="text-secondary mt-1" id="meta">Data laden...</div>
+        </div>
+      </div>
 
-  <div id="filters">
-    <label>
-      Type
-      <select id="filter-kind"><option value="">Alle types</option></select>
-    </label>
-    <label>
-      Finalist maintainer
-      <select id="filter-finalist"><option value="">Alle</option></select>
-    </label>
-    <label>
-      Maintenance status
-      <select id="filter-maintenance"><option value="">Alle statussen</option></select>
-    </label>
-    <label>
-      Issues bron
-      <select id="filter-issues-source">
-        <option value="">Alle bronnen</option>
-        <option value="drupal.org">drupal.org</option>
-        <option value="gitlab">gitlab</option>
-      </select>
-    </label>
-    <label>
-      Open issues
-      <select id="filter-issues">
-        <option value="">Alle</option>
-        <option value=">0">Met open issues</option>
-        <option value="=0">Zonder open issues</option>
-      </select>
-    </label>
-    <label class="checkbox">
-      <input type="checkbox" id="filter-active-only" checked>
-      Alleen actieve
-    </label>
-    <button id="filter-clear" type="button">Filters wissen</button>
+      <div class="page-body">
+        <div class="container-xl">
+          <div class="row row-deck row-cards mb-3" id="stats"></div>
+
+          <section class="card" aria-labelledby="table-title">
+            <div class="card-header flex-wrap gap-2">
+              <h2 class="card-title" id="table-title">Projecten</h2>
+              <div class="card-actions d-flex flex-wrap gap-2 align-items-center">
+                <label class="visually-hidden" for="filter-kind">Type</label>
+                <select id="filter-kind" class="form-select form-select-sm w-auto">
+                  <option value="">Alle types</option>
+                </select>
+                <label class="visually-hidden" for="filter-finalist">Finalist maintainer</label>
+                <select id="filter-finalist" class="form-select form-select-sm w-auto">
+                  <option value="">Alle maintainers</option>
+                </select>
+                <label class="visually-hidden" for="filter-maintenance">Maintenance status</label>
+                <select id="filter-maintenance" class="form-select form-select-sm w-auto">
+                  <option value="">Alle maintenance-statussen</option>
+                </select>
+                <label class="visually-hidden" for="filter-issues-source">Issues bron</label>
+                <select id="filter-issues-source" class="form-select form-select-sm w-auto">
+                  <option value="">Alle issue-bronnen</option>
+                  <option value="drupal.org">drupal.org</option>
+                  <option value="gitlab">gitlab</option>
+                </select>
+                <label class="visually-hidden" for="filter-issues">Open issues</label>
+                <select id="filter-issues" class="form-select form-select-sm w-auto">
+                  <option value="">Met en zonder issues</option>
+                  <option value=">0">Met open issues</option>
+                  <option value="=0">Zonder open issues</option>
+                </select>
+                <label class="form-check form-check-inline mb-0">
+                  <input class="form-check-input" type="checkbox" id="filter-active-only" checked>
+                  <span class="form-check-label">Alleen actieve</span>
+                </label>
+                <button id="filter-clear" type="button" class="btn btn-sm">Filters wissen</button>
+              </div>
+            </div>
+            <div id="active-filters" class="px-3 pt-3 d-flex flex-wrap gap-1" hidden></div>
+            <div id="table"></div>
+          </section>
+        </div>
+      </div>
+    </main>
   </div>
-
-  <div id="table"></div>
 
   <script src="projects.js"></script>
   <!-- Optional: without mrs.js the "Open MR's" column shows "—". -->
   <script src="mrs.js"></script>
   <script src="vendor/gridjs/gridjs.production.min.js"></script>
+  <script src="assets/js/common.js"></script>
   <script src="assets/js/projects-init.js"></script>
 </body>
 </html>

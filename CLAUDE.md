@@ -33,10 +33,15 @@ Geen scraping, geen build-server nodig. Alles draait lokaal op `curl` + `jq` + `
 - **`issues.html`** — Grid.js tabel met open issues per project (Project · Status · Titel · Gewijzigd). Filters: Project / Status. Leest `#project=<slug>` uit de URL-hash om vooraf te filteren.
 - **`mrs.html`** — Grid.js tabel met open MR's (Project · Titel · Issue · Auteur · Status · Branch · Reacties · Gewijzigd). Filters: Project / Auteur (Finalist/extern) / Draft-Ready / Merge status / Verberg bots. Leest `#project=<slug>&author=finalist` uit de URL-hash.
 
+Alle drie de viewers gebruiken de Tabler-layout (navbar, paginakop, statistiekkaarten, tabel in een card met filters in de card-header en verwijderbare chips voor actieve filters) en volgen licht/donker van het OS, met een schakelknop rechtsboven (keuze in `localStorage`).
+
 ### Frontend assets
-- **`vendor/gridjs/`** — gevendorde Grid.js dist-files (JS + mermaid theme CSS). Versie in `VERSION`-bestand; bijwerken = twee curl-commando's uit dat bestand + version-bump.
-- **`assets/css/`** — per-page stylesheets (`projects.css`, `issues.css`, `mrs.css` — die laatste bovenop `issues.css`).
-- **`assets/js/`** — per-page init-scripts (`projects-init.js`, `issues-init.js`, `mrs-init.js`). De HTMLs bevatten geen inline `<script>` of `<style>` meer, zodat ze onder Jenkins' default Content-Security-Policy header werken (HTML Publisher).
+- **`vendor/tabler/`** — gevendorde Tabler CSS (`tabler.min.css`, MIT; geen Tabler-JS).
+- **`vendor/gridjs/`** — gevendorde Grid.js JS (geen thema-CSS meer; de styling zit in `assets/css/app.css`).
+- **`package.json` + `scripts/vendor.mjs`** — npm wordt alléén gebruikt om de versies van Tabler en Grid.js vast te leggen en bij te werken; er is geen build. `vendor/` blijft gecommit, dus de viewers, Jenkins en GitHub Actions hebben geen Node nodig. Updates komen via Renovate (GitHub-remote, `renovate.json`); de workflow `.github/workflows/vendor-sync.yml` draait dan `npm run vendor` op de Renovate-PR en pusht de nieuwe `vendor/`-bestanden naar die PR-branch. Handmatig: versie in `package.json` ophogen, `npm ci && npm run vendor`, `vendor/` committen. Het script herschrijft ook `vendor/*/VERSION` (deterministisch, zonder datum, zodat de workflow alleen commit bij een echte wijziging). `node_modules/` is gitignored.
+- **`assets/css/app.css`** — één gedeelde stylesheet: Grid.js-structuur binnen Tabler-cards, stat-cards, filterchips. Alleen `--tblr-*` variabelen, geen hex-waarden, zodat dark mode blijft werken.
+- **`assets/img/`** — lokale SVG-icoontjes (select-pijl, vinkje, sluitknop) die Tabler's data-URI icoontjes vervangen: Jenkins' CSP (`img-src 'self'`) blokkeert data-URI's.
+- **`assets/js/`** — `tabler-theme.js` (in `<head>`, zet `data-bs-theme` vóór de eerste paint), `common.js` (gedeelde helpers op `window.App`: escaping, stat-cards, chips, Grid.js-defaults) en per-page init-scripts (`projects-init.js`, `issues-init.js`, `mrs-init.js`). De HTMLs bevatten geen inline `<script>`, `<style>` of `style=""`-attributen, zodat ze onder Jenkins' default Content-Security-Policy header werken (HTML Publisher); breedtes van voortgangsbalken worden via JS (CSSOM) gezet.
 
 ### Generated (gitignored)
 - `projects.js` — output van `build-projects.sh` (en `update-issues.sh` voor open_issues-count).
