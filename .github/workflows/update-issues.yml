@@ -52,7 +52,7 @@ jobs:
           jq --version
 
       - name: Download projects.js from latest Build projects run
-        uses: dawidd6/action-download-artifact@v6
+        uses: dawidd6/action-download-artifact@v28
         with:
           workflow: build-projects.yml
           workflow_conclusion: success
@@ -92,7 +92,7 @@ jobs:
           HTML
 
       - name: Upload refreshed data artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: data
           path: |
@@ -103,7 +103,7 @@ jobs:
           retention-days: 30
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
