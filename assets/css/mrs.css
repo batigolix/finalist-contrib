@@ -1,0 +1,26 @@
+/* AI generated */
+/* Additions on top of issues.css for mrs.html. */
+#filters label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-end;
+  padding-bottom: 0.4rem;
+}
+.badge + .badge { margin-left: 4px; }
+.status-draft    { background: #eee; color: #555; }
+.status-ready    { background: #e8f4ff; color: #005599; }
+.status-conflict { background: #ffe0e0; color: #a02020; }
+.status-ok       { background: #d4edda; color: #155724; }
+.status-blocked  { background: #fff4cc; color: #664e00; }
+.finalist-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  background: #0074bd;
+  color: white;
+  vertical-align: middle;
+}
+.mr-ref { color: #777; font-size: 0.85rem; margin-right: 4px; }

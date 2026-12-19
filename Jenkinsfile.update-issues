@@ -71,15 +71,21 @@ pipeline {
             }
         }
 
+        stage('Update merge requests (gitlab)') {
+            steps {
+                sh './update-gitlab-mrs.sh'
+            }
+        }
+
         stage('Stage HTML report') {
             steps {
                 sh '''
                     set -e
                     rm -rf report
                     mkdir -p report/assets/css report/assets/js report/vendor/gridjs
-                    cp projects.html issues.html projects.js issues.js report/
-                    cp assets/css/projects.css assets/css/issues.css report/assets/css/
-                    cp assets/js/projects-init.js assets/js/issues-init.js report/assets/js/
+                    cp projects.html issues.html mrs.html projects.js issues.js mrs.js report/
+                    cp assets/css/projects.css assets/css/issues.css assets/css/mrs.css report/assets/css/
+                    cp assets/js/projects-init.js assets/js/issues-init.js assets/js/mrs-init.js report/assets/js/
                     cp vendor/gridjs/gridjs.production.min.js vendor/gridjs/mermaid.min.css report/vendor/gridjs/
                 '''
             }
@@ -92,7 +98,7 @@ pipeline {
                 // no inline <script>/<style> (extracted to assets/).
                 publishHTML(target: [
                     reportDir:             'report',
-                    reportFiles:           'projects.html,issues.html',
+                    reportFiles:           'projects.html,issues.html,mrs.html',
                     reportName:            'Finalist contrib issues & projecten',
                     keepAll:               true,
                     alwaysLinkToLastBuild: true,
@@ -104,7 +110,7 @@ pipeline {
 
     post {
         success {
-            archiveArtifacts artifacts: 'projects.js, issues.js',
+            archiveArtifacts artifacts: 'projects.js, issues.js, mrs.js',
                              fingerprint: true,
                              onlyIfSuccessful: true
         }

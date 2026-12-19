@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- AI generated -->
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Finalist Drupal modules — open merge requests</title>
+  <link href="vendor/gridjs/mermaid.min.css" rel="stylesheet" />
+  <link href="assets/css/issues.css" rel="stylesheet" />
+  <link href="assets/css/mrs.css" rel="stylesheet" />
+</head>
+<body>
+  <h1>Open merge requests — Finalist Drupal projecten</h1>
+  <div class="meta" id="meta">Data laden...</div>
+
+  <nav>
+    <a href="projects.html">Projecten</a>
+    <a href="issues.html">Open issues</a>
+    <a href="mrs.html" class="current">Open MR's</a>
+  </nav>
+
+  <div id="filters">
+    <label>
+      Project
+      <select id="filter-project"><option value="">Alle projecten</option></select>
+    </label>
+    <label>
+      Auteur
+      <select id="filter-author">
+        <option value="">Iedereen</option>
+        <option value="finalist">Finalist</option>
+        <option value="external">Extern</option>
+      </select>
+    </label>
+    <label>
+      Draft/Ready
+      <select id="filter-draft">
+        <option value="">Alle</option>
+        <option value="ready">Ready</option>
+        <option value="draft">Draft</option>
+      </select>
+    </label>
+    <label>
+      Merge status
+      <select id="filter-status"><option value="">Alle statussen</option></select>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" id="filter-hide-bots" checked>
+      Verberg bots
+    </label>
+    <button id="filter-clear" type="button">Filters wissen</button>
+  </div>
+
+  <div id="table"></div>
+
+  <script src="mrs.js"></script>
+  <script src="vendor/gridjs/gridjs.production.min.js"></script>
+  <script src="assets/js/mrs-init.js"></script>
+</body>
+</html>

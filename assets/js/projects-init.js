@@ -11,8 +11,20 @@
   document.getElementById('meta').textContent =
     `${data.projects_count} projecten · ${data.issues_count} open issues · gegenereerd ${gen.toLocaleString('nl-NL')}`;
 
+  // Open MR count per project from mrs.js (optional). Bots are excluded to
+  // match the default view of mrs.html. null = no MR data available.
+  const mrData = window.mrsData;
+  const mrCounts = {};
+  if (mrData) {
+    mrData.mrs.filter(m => !m.bot).forEach(m => {
+      mrCounts[m.project] = (mrCounts[m.project] || 0) + 1;
+    });
+  }
+
   // Default sort: most open issues first.
-  const allProjects = data.projects.slice().sort((a, b) => b.open_issues - a.open_issues);
+  const allProjects = data.projects
+    .map(p => ({ ...p, open_mrs: mrData ? (mrCounts[p.machine_name] || 0) : null }))
+    .sort((a, b) => b.open_issues - a.open_issues);
 
   // Populate filter dropdowns from unique values.
   const kindSelect     = document.getElementById('filter-kind');
@@ -108,6 +120,17 @@
           if (v === 0) return gridjs.html('<span class="zero">0</span>');
           const slug = row.cells[7].data;
           return gridjs.html(`<a href="issues.html#project=${encodeURIComponent(slug)}">${v}</a>`);
+        }
+      },
+      {
+        id: 'open_mrs',
+        name: "Open MR's",
+        width: '110px',
+        formatter: (v, row) => {
+          if (v === null) return gridjs.html('<span class="zero" title="mrs.js ontbreekt — run update-gitlab-mrs.sh">—</span>');
+          if (v === 0) return gridjs.html('<span class="zero">0</span>');
+          const slug = row.cells[7].data;
+          return gridjs.html(`<a href="mrs.html#project=${encodeURIComponent(slug)}">${v}</a>`);
         }
       },
       {

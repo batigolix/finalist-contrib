@@ -69,14 +69,17 @@ jobs:
       - name: Update issues (gitlab)
         run: ./update-gitlab-issues.sh
 
+      - name: Update merge requests (gitlab)
+        run: ./update-gitlab-mrs.sh
+
       - name: Stage HTML report
         run: |
           set -e
           rm -rf report
           mkdir -p report/assets/css report/assets/js report/vendor/gridjs
-          cp projects.html issues.html projects.js issues.js report/
-          cp assets/css/projects.css assets/css/issues.css report/assets/css/
-          cp assets/js/projects-init.js assets/js/issues-init.js report/assets/js/
+          cp projects.html issues.html mrs.html projects.js issues.js mrs.js report/
+          cp assets/css/projects.css assets/css/issues.css assets/css/mrs.css report/assets/css/
+          cp assets/js/projects-init.js assets/js/issues-init.js assets/js/mrs-init.js report/assets/js/
           cp vendor/gridjs/gridjs.production.min.js vendor/gridjs/mermaid.min.css report/vendor/gridjs/
           # Landing page: redirect / → projects.html.
           cat > report/index.html <<'HTML'
@@ -95,6 +98,7 @@ jobs:
           path: |
             projects.js
             issues.js
+            mrs.js
           if-no-files-found: error
           retention-days: 30
 

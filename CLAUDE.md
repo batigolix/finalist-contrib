@@ -26,23 +26,26 @@ Geen scraping, geen build-server nodig. Alles draait lokaal op `curl` + `jq` + `
 - **`build-projects.sh`** — leest `projects-source.csv`, verrijkt via drupal.org api-d7 (title, latest release, maintainers) + `/project/<nid>/maintainers.json`, matcht tegen `finalist-maintainers.txt`, en schrijft `projects.js`. Verwerkt zowel active als inactive projecten. `issues_source` en `status` uit de CSV worden doorgezet naar `projects.js`.
 - **`update-issues.sh`** — leest `projects.js`, haalt de laatste 50 issues per project op via de api-d7 (drupal.org) en schrijft `issues.js` + overschrijft `projects.js` (met `open_issues` count). Fetcht alle non-gitlab projecten (inclusief `inactive`); skipt alleen `issues_source == "gitlab"`. Rijen voor gitlab-projecten in `issues.js` worden vanuit de vorige run behouden zodat `update-gitlab-issues.sh` in willekeurige volgorde mag draaien.
 - **`update-gitlab-issues.sh`** — leest `projects.js`, haalt open work items op via de git.drupalcode.org REST v4 API (`/api/v4/projects/project%2F<slug>/issues?state=opened`) voor projecten met `issues_source == "gitlab"`, mergt in `issues.js` (bestaande drupal.org-rijen blijven staan) en refresh't `open_issues` in `projects.js` alleen voor die projecten. Emit dezelfde issue-schema als `update-issues.sh`; status-label = eerste `state::*` uit `labels`.
+- **`update-gitlab-mrs.sh`** — leest `projects.js`, haalt open merge requests op via git.drupalcode.org REST v4 (`/api/v4/projects/project%2F<slug>/merge_requests?state=opened`) voor **alle** projecten (MR's staan altijd op GitLab, ongeacht `issues_source`) en schrijft `mrs.js` volledig opnieuw. Raakt `projects.js`/`issues.js` niet. Markeert Finalist-auteurs (username óf display name tegen `finalist-maintainers.txt`), bots, en leidt het issue-nummer af uit de source branch (`<nid>-...`) of titel.
 
 ### Viewers
-- **`projects.html`** — Grid.js tabel met kolommen: Project · Type (module/theme/distribution) · Versie · Maintenance · Security · Open issues · Finalist maintainers. Filters: Type / Finalist maintainer / Maintenance status / Open issues (>0/=0). "Open issues"-getal linkt naar `issues.html#project=<slug>`.
+- **`projects.html`** — Grid.js tabel met kolommen: Project · Type (module/theme/distribution) · Versie · Maintenance · Security · Open issues · Open MR's · Finalist maintainers. Filters: Type / Finalist maintainer / Maintenance status / Open issues (>0/=0). "Open issues"-getal linkt naar `issues.html#project=<slug>`, "Open MR's"-getal naar `mrs.html#project=<slug>`. De MR-telling (zonder bots) wordt client-side uit `mrs.js` berekend; ontbreekt dat bestand, dan toont de kolom `—`.
 - **`issues.html`** — Grid.js tabel met open issues per project (Project · Status · Titel · Gewijzigd). Filters: Project / Status. Leest `#project=<slug>` uit de URL-hash om vooraf te filteren.
+- **`mrs.html`** — Grid.js tabel met open MR's (Project · Titel · Issue · Auteur · Status · Branch · Reacties · Gewijzigd). Filters: Project / Auteur (Finalist/extern) / Draft-Ready / Merge status / Verberg bots. Leest `#project=<slug>&author=finalist` uit de URL-hash.
 
 ### Frontend assets
 - **`vendor/gridjs/`** — gevendorde Grid.js dist-files (JS + mermaid theme CSS). Versie in `VERSION`-bestand; bijwerken = twee curl-commando's uit dat bestand + version-bump.
-- **`assets/css/`** — per-page stylesheets (`projects.css`, `issues.css`).
-- **`assets/js/`** — per-page init-scripts (`projects-init.js`, `issues-init.js`). De HTMLs bevatten geen inline `<script>` of `<style>` meer, zodat ze onder Jenkins' default Content-Security-Policy header werken (HTML Publisher).
+- **`assets/css/`** — per-page stylesheets (`projects.css`, `issues.css`, `mrs.css` — die laatste bovenop `issues.css`).
+- **`assets/js/`** — per-page init-scripts (`projects-init.js`, `issues-init.js`, `mrs-init.js`). De HTMLs bevatten geen inline `<script>` of `<style>` meer, zodat ze onder Jenkins' default Content-Security-Policy header werken (HTML Publisher).
 
 ### Generated (gitignored)
 - `projects.js` — output van `build-projects.sh` (en `update-issues.sh` voor open_issues-count).
 - `issues.js` — output van `update-issues.sh`.
+- `mrs.js` — output van `update-gitlab-mrs.sh`.
 
 ### Jenkins (optioneel)
 - **`Jenkinsfile.build-projects`** — wekelijkse pipeline (maandag 06:00) die `build-projects.sh` draait en `projects.js` + `term-labels.json` archiveert als build artifacts.
-- **`Jenkinsfile.update-issues`** — dagelijkse pipeline (werkdagen 07:00) die via de Copy Artifact plugin `projects.js` uit de build-projects job trekt, achtereenvolgens `update-issues.sh` en `update-gitlab-issues.sh` draait, en `projects.js` + `issues.js` archiveert. Beide scripts moeten in dezelfde job draaien omdat ze samen één `issues.js` produceren.
+- **`Jenkinsfile.update-issues`** — dagelijkse pipeline (werkdagen 07:00) die via de Copy Artifact plugin `projects.js` uit de build-projects job trekt, achtereenvolgens `update-issues.sh`, `update-gitlab-issues.sh` en `update-gitlab-mrs.sh` draait, en `projects.js` + `issues.js` + `mrs.js` archiveert. Beide scripts moeten in dezelfde job draaien omdat ze samen één `issues.js` produceren.
 - Jobs verwachten `curl` + `jq` op de agent en outbound HTTPS naar www.drupal.org **en** git.drupalcode.org. De update-issues job noemt de build-projects job standaard `finalist-contrib-build-projects` (via job-parameter aanpasbaar).
 
 ## Workflow
@@ -57,8 +60,11 @@ Geen scraping, geen build-server nodig. Alles draait lokaal op `curl` + `jq` + `
 # 2b. Ververs open issues voor gitlab-projecten (issues_source == "gitlab")
 ./update-gitlab-issues.sh
 
+# 2c. Ververs open merge requests (alle projecten)
+./update-gitlab-mrs.sh
+
 # 3. Open in browser
-open projects.html   # of issues.html
+open projects.html   # of issues.html / mrs.html
 ```
 
 Alle scripts zijn idempotent. `build-projects.sh` duurt ~20 sec (75 projecten), `update-issues.sh` ~2-10 sec (afhankelijk van Fastly-cache), `update-gitlab-issues.sh` ~1-2 sec per gitlab-project. De twee update-scripts mogen in willekeurige volgorde — beide behouden elkaars rijen in `issues.js`.

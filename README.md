@@ -8,6 +8,8 @@ Een lokale, statische tracker voor Drupal-projecten die door Finalist-medewerker
 - **`projects.html`** — overzicht van alle projecten (modules/themes/distributions) met versie, maintenance-status, security-coverage, open-issue-count, en welke Finalist-medewerkers erop staan als maintainer.
 - **`issues.html`** — overzicht van álle open issues over al die projecten, sorteerbaar en filterbaar op project/status. Klik op een issue-titel → drupal.org. Klik op een projectnaam → project-pagina.
 
+- **`mrs.html`** — overzicht van alle open merge requests op git.drupalcode.org over al die projecten, filterbaar op project, auteur (Finalist/extern), Draft/Ready en merge status. Bots (Project Update Bot) zijn standaard verborgen. Klik op `#nid` → het bijbehorende issue.
+
 Klik in projects.html op het aantal open issues van een project → issues.html opent met dat project al gefilterd.
 
 ## Setup (eenmalig)
@@ -31,9 +33,13 @@ Verder niets. Geen build-server, geen dependencies, geen `npm install`. Grid.js 
 # 2b. Ververs open issues voor projecten waarvan de issue queue is gemigreerd naar git.drupalcode.org
 ./update-gitlab-issues.sh    # ±2 sec (schaalt met aantal gitlab-projecten)
 
+# 2c. Ververs open merge requests (alle projecten, ongeacht issues_source)
+./update-gitlab-mrs.sh       # ±15 sec
+
 # 3. Open in browser
 open projects.html
 open issues.html
+open mrs.html
 ```
 
 Alle scripts zijn idempotent. `update-issues.sh` en `update-gitlab-issues.sh` mogen in willekeurige volgorde draaien — beide behouden elkaars rijen in `issues.js`. Als drupal.org ooit de issue-migratie voltooit, verdwijnt `update-issues.sh` en blijft alleen `update-gitlab-issues.sh` over.
@@ -85,6 +91,7 @@ Bij de eerstvolgende `build-projects.sh` run zie je in projects.html of de match
 | Maintenance | drupal.org maintenance-status ("Actively maintained", "Minimally maintained", "Seeking co-maintainer(s)", "Unsupported", ...) |
 | Security | Of het project onder de drupal.org security-advisory policy valt |
 | Open issues | Aantal open issues; klik → filterde issues-view |
+| Open MR's | Aantal open merge requests (zonder bots); klik → gefilterde MR-view. `—` als `mrs.js` ontbreekt. |
 | Finalist maintainers | Wie van jullie erop staat als maintainer |
 
 **issues.html:**
@@ -96,6 +103,19 @@ Bij de eerstvolgende `build-projects.sh` run zie je in projects.html of de match
 | Titel | Titel van het issue; klik → drupal.org issue of git.drupalcode.org work item |
 | Versie | Tegen welke versie/branch dit issue speelt (bijv. `3.0.0`, `2.x-dev`) |
 | Gewijzigd | Datum van laatste update (tooltip = tijdstip) |
+
+**mrs.html:**
+
+| Kolom | Betekenis |
+|-------|-----------|
+| Project | Naam + link naar de MR-lijst van het project op git.drupalcode.org |
+| Titel | `!iid` + titel van de MR; klik → MR op git.drupalcode.org |
+| Issue | Issue-nummer afgeleid uit de source branch (`3437875-...`) of de titel; klik → `drupal.org/i/<nid>` (redirect ook voor gemigreerde issues). `—` als er geen nummer te vinden is. |
+| Auteur | GitLab username; label "Finalist" als username of display name in `finalist-maintainers.txt` staat |
+| Status | Draft/Ready + GitLab merge status (Mergeable, Conflict, Changes requested, ...) |
+| Branch | Target branch |
+| Reacties | Aantal comments op de MR |
+| Gewijzigd | Datum van laatste update |
 
 ## FAQ
 
