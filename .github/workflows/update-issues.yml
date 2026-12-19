@@ -76,11 +76,13 @@ jobs:
         run: |
           set -e
           rm -rf report
-          mkdir -p report/assets/css report/assets/js report/vendor/gridjs
+          mkdir -p report/assets/css report/assets/js report/assets/img report/vendor/gridjs report/vendor/tabler
           cp projects.html issues.html mrs.html projects.js issues.js mrs.js report/
-          cp assets/css/projects.css assets/css/issues.css assets/css/mrs.css report/assets/css/
-          cp assets/js/projects-init.js assets/js/issues-init.js assets/js/mrs-init.js report/assets/js/
-          cp vendor/gridjs/gridjs.production.min.js vendor/gridjs/mermaid.min.css report/vendor/gridjs/
+          cp assets/css/app.css report/assets/css/
+          cp assets/js/common.js assets/js/tabler-theme.js assets/js/projects-init.js assets/js/issues-init.js assets/js/mrs-init.js report/assets/js/
+          cp assets/img/chevron-down.svg assets/img/check.svg assets/img/close.svg report/assets/img/
+          cp vendor/gridjs/gridjs.production.min.js report/vendor/gridjs/
+          cp vendor/tabler/tabler.min.css report/vendor/tabler/
           # Landing page: redirect / → projects.html.
           cat > report/index.html <<'HTML'
           <!doctype html>

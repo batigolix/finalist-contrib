@@ -1,8 +1,9 @@
-Grid.js 6.2.0
-Source: https://unpkg.com/gridjs@6.2.0/dist/
-Downloaded: 2026-07-17
+Grid.js 6.2.0 (MIT)
+Source: npm package gridjs@6.2.0 (dist/gridjs.production.min.js)
+Written by scripts/vendor.mjs: do not edit by hand.
 
-To update:
-  curl -sSL -o gridjs.production.min.js https://unpkg.com/gridjs/dist/gridjs.production.min.js
-  curl -sSL -o mermaid.min.css https://unpkg.com/gridjs/dist/theme/mermaid.min.css
-  # then bump the version line above manually
+JS only; styling lives in assets/css/app.css on top of Tabler.
+
+To update: Renovate bumps package.json and the vendor-sync workflow
+commits the new files to its PR. By hand: bump package.json, then run
+`npm ci && npm run vendor` and commit vendor/.

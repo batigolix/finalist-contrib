@@ -3,36 +3,70 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <title>Finalist Drupal modules — open issues</title>
-  <link href="vendor/gridjs/mermaid.min.css" rel="stylesheet" />
-  <link href="assets/css/issues.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open issues — Finalist Drupal contrib</title>
+  <script src="assets/js/tabler-theme.js"></script>
+  <link href="vendor/tabler/tabler.min.css" rel="stylesheet" />
+  <link href="assets/css/app.css" rel="stylesheet" />
 </head>
 <body>
-  <h1>Open issues — Finalist Drupal projecten</h1>
-  <div class="meta" id="meta">Data laden...</div>
+  <a class="visually-hidden-focusable skip-link" href="#main">Naar de inhoud</a>
+  <div class="page">
+    <header class="navbar navbar-expand-md d-print-none">
+      <div class="container-xl">
+        <span class="navbar-brand pe-3"><span class="brand-mark" aria-hidden="true">F</span>Finalist Drupal contrib</span>
+        <nav aria-label="Hoofdnavigatie">
+          <ul class="navbar-nav flex-row gap-1">
+            <li class="nav-item"><a class="nav-link" href="projects.html">Projecten</a></li>
+            <li class="nav-item active"><a class="nav-link" href="issues.html" aria-current="page">Open issues</a></li>
+            <li class="nav-item"><a class="nav-link" href="mrs.html">Open MR's</a></li>
+          </ul>
+        </nav>
+        <div class="ms-auto">
+          <button type="button" class="btn btn-ghost-secondary btn-sm" id="theme-toggle" aria-pressed="false">Donkere modus</button>
+        </div>
+      </div>
+    </header>
 
-  <nav>
-    <a href="projects.html">Projecten</a>
-    <a href="issues.html" class="current">Open issues</a>
-    <a href="mrs.html">Open MR's</a>
-  </nav>
+    <main class="page-wrapper" id="main">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="page-pretitle">Overzicht</div>
+          <h1 class="page-title">Open issues</h1>
+          <div class="text-secondary mt-1" id="meta">Data laden...</div>
+        </div>
+      </div>
 
-  <div id="filters">
-    <label>
-      Project
-      <select id="filter-project"><option value="">Alle projecten</option></select>
-    </label>
-    <label>
-      Status
-      <select id="filter-status"><option value="">Alle statussen</option></select>
-    </label>
-    <button id="filter-clear" type="button">Filters wissen</button>
+      <div class="page-body">
+        <div class="container-xl">
+          <div class="row row-deck row-cards mb-3" id="stats"></div>
+
+          <section class="card" aria-labelledby="table-title">
+            <div class="card-header flex-wrap gap-2">
+              <h2 class="card-title" id="table-title">Issues</h2>
+              <div class="card-actions d-flex flex-wrap gap-2 align-items-center">
+                <label class="visually-hidden" for="filter-project">Project</label>
+                <select id="filter-project" class="form-select form-select-sm w-auto">
+                  <option value="">Alle projecten</option>
+                </select>
+                <label class="visually-hidden" for="filter-status">Status</label>
+                <select id="filter-status" class="form-select form-select-sm w-auto">
+                  <option value="">Alle statussen</option>
+                </select>
+                <button id="filter-clear" type="button" class="btn btn-sm">Filters wissen</button>
+              </div>
+            </div>
+            <div id="active-filters" class="px-3 pt-3 d-flex flex-wrap gap-1" hidden></div>
+            <div id="table"></div>
+          </section>
+        </div>
+      </div>
+    </main>
   </div>
-
-  <div id="table"></div>
 
   <script src="issues.js"></script>
   <script src="vendor/gridjs/gridjs.production.min.js"></script>
+  <script src="assets/js/common.js"></script>
   <script src="assets/js/issues-init.js"></script>
 </body>
 </html>

@@ -1,0 +1,62 @@
+# AI generated
+#
+# Renovate bumps the versions in package.json / package-lock.json, but the
+# viewers load the files from the committed vendor/ folder. This workflow runs
+# `npm run vendor` on Renovate PRs and pushes the refreshed vendor/ files to
+# the PR branch, so the PR is complete and can be merged as-is.
+#
+# Commits made with GITHUB_TOKEN do not trigger new workflow runs (no loop).
+# renovate.json lists github-actions[bot] in gitIgnoredAuthors, so Renovate
+# keeps rebasing the PR despite this extra commit; after a rebase this
+# workflow simply runs again.
+name: Sync vendor/ on Renovate PRs
+
+on:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-sync-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  vendor:
+    # Only Renovate branches in this repo (forks can't be pushed to).
+    if: >-
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install pinned packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Copy files into vendor/
+        run: npm run vendor
+
+      - name: Commit and push when vendor/ changed
+        run: |
+          git add vendor/
+          if git diff --cached --quiet; then
+            echo "vendor/ already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update vendored files after dependency bump"
+          git push

@@ -1,15 +1,14 @@
 // AI generated
 (function () {
+  const { esc, renderStats, renderChips, fillSelect, gridDefaults, setMeta, muted, pct } = window.App;
   const data = window.projectsData;
   if (!data) {
-    document.getElementById('meta').textContent =
-      'FOUT: projects.js niet gevonden of leeg. Run update-issues.sh eerst.';
+    setMeta('FOUT: projects.js niet gevonden of leeg. Run update-issues.sh eerst.');
     return;
   }
 
   const gen = new Date(data.generated_at);
-  document.getElementById('meta').textContent =
-    `${data.projects_count} projecten · ${data.issues_count} open issues · gegenereerd ${gen.toLocaleString('nl-NL')}`;
+  setMeta(`${data.projects_count} projecten · ${data.issues_count} open issues · gegenereerd ${gen.toLocaleString('nl-NL')}`);
 
   // Open MR count per project from mrs.js (optional). Bots are excluded to
   // match the default view of mrs.html. null = no MR data available.
@@ -25,67 +24,93 @@
   const allProjects = data.projects
     .map(p => ({ ...p, open_mrs: mrData ? (mrCounts[p.machine_name] || 0) : null }))
     .sort((a, b) => b.open_issues - a.open_issues);
+  const isActive = (p) => (p.status || 'active') === 'active';
 
-  // Populate filter dropdowns from unique values.
+  // ── Dropdowns ──────────────────────────────────────────────────
   const kindSelect     = document.getElementById('filter-kind');
   const finalistSelect = document.getElementById('filter-finalist');
   const statSelect     = document.getElementById('filter-maintenance');
+  const issuesSelect   = document.getElementById('filter-issues');
+  const sourceSelect   = document.getElementById('filter-issues-source');
+  const activeOnly     = document.getElementById('filter-active-only');
 
-  [...new Set(allProjects.map(p => p.kind))].sort().forEach(k => {
-    const opt = document.createElement('option');
-    opt.value = k; opt.textContent = k;
-    kindSelect.appendChild(opt);
-  });
-  [...new Set(allProjects.flatMap(p => p.finalist_maintainers || []))].sort().forEach(u => {
-    const opt = document.createElement('option');
-    opt.value = u; opt.textContent = u;
-    finalistSelect.appendChild(opt);
-  });
-  [...new Set(allProjects.map(p => p.maintenance_status).filter(Boolean))].sort().forEach(s => {
-    const opt = document.createElement('option');
-    opt.value = s; opt.textContent = s;
-    statSelect.appendChild(opt);
-  });
+  const uniq = (xs) => [...new Set(xs)].sort().map(x => [x, x]);
+  fillSelect(kindSelect, uniq(allProjects.map(p => p.kind)));
+  fillSelect(finalistSelect, uniq(allProjects.flatMap(p => p.finalist_maintainers || [])));
+  fillSelect(statSelect, uniq(allProjects.map(p => p.maintenance_status).filter(Boolean)));
 
-  // Formatting helpers.
-  function kindBadge(k) {
-    const cls = ['module', 'theme', 'distribution'].includes(k) ? `kind-${k}` : 'kind-other';
-    return `<span class="kind ${cls}">${k}</span>`;
-  }
-  function statusClass(s) {
-    if (!s) return '';
-    if (s.includes('Actively'))    return 'status-active';
-    if (s.includes('Minimally'))   return 'status-minimal';
-    if (s.includes('Seeking'))     return 'status-seeking';
-    if (s.includes('Unsupported')) return 'status-unsupported';
-    return '';
-  }
-  function securityLabel(v) {
-    if (v === 'covered')     return '<span class="security-covered" title="Covered by security advisory policy">✓ covered</span>';
-    if (v === 'not-covered') return '<span class="security-notcovered" title="Not covered by SA policy">not covered</span>';
-    return '';
-  }
+  // ── Stat cards (over active projects) ──────────────────────────
+  const active = allProjects.filter(isActive);
+  const nActive = active.length;
+  const withIssues = active.filter(p => p.open_issues > 0).length;
+  const d11 = active.filter(p => (p.supported_cores || []).includes(11)).length;
+  const covered = active.filter(p => p.security_coverage === 'covered').length;
+  const totalMrs = mrData ? active.reduce((n, p) => n + (p.open_mrs || 0), 0) : null;
 
+  renderStats(document.getElementById('stats'), [
+    {
+      label: 'Actieve projecten', value: nActive, color: 'primary', pct: pct(nActive, allProjects.length),
+      hint: `van ${allProjects.length} in totaal`,
+    },
+    {
+      label: 'Met open issues', value: withIssues, color: 'yellow', pct: pct(withIssues, nActive),
+      hint: `${pct(withIssues, nActive)}% van actieve projecten`,
+      onClick: () => { issuesSelect.value = '>0'; activeOnly.checked = true; applyFilters(); },
+    },
+    {
+      label: 'Drupal 11-compatibel', value: d11, color: 'green', pct: pct(d11, nActive),
+      hint: `${pct(d11, nActive)}% van actieve projecten`,
+    },
+    {
+      label: 'Security coverage', value: covered, color: 'azure', pct: pct(covered, nActive),
+      hint: `${pct(covered, nActive)}% van actieve projecten`,
+    },
+    {
+      label: "Open MR's", value: totalMrs == null ? '—' : totalMrs, color: 'purple', pct: null,
+      hint: totalMrs == null ? 'mrs.js ontbreekt' : 'zonder bots, actieve projecten',
+    },
+  ]);
+
+  // ── Formatting helpers ─────────────────────────────────────────
+  const kindColor = { module: 'blue', theme: 'pink', distribution: 'orange' };
+  const coreColor = { 10: 'azure', 11: 'blue', 12: 'purple' };
+  function maintenanceColor(s) {
+    if (!s) return null;
+    if (s.includes('Actively'))    return 'green';
+    if (s.includes('Minimally'))   return 'yellow';
+    if (s.includes('Seeking'))     return 'red';
+    if (s.includes('Unsupported')) return 'secondary';
+    return 'secondary';
+  }
+  const countLink = (n, href) => n === 0
+    ? muted('0')
+    : `<a href="${href}" class="badge bg-primary-lt count-link">${n}</a>`;
+
+  // ── Grid ───────────────────────────────────────────────────────
+  // Hidden helper cells are read via row.cells[n]; keep indexes in sync.
   const grid = new gridjs.Grid({
+    ...gridDefaults('projecten', 'Zoek in project-namen...', 'Geen projecten gevonden'),
     columns: [
       {
         id: 'title',
         name: 'Project',
+        width: '220px',
         formatter: (v, row) => gridjs.html(
-          `<a href="${row.cells[6].data}" target="_blank" rel="noopener">${v}</a>`
+          `<a href="${esc(row.cells[6].data)}" target="_blank" rel="noopener" class="fw-medium">${esc(v)}</a>` +
+          `<div class="text-secondary small font-monospace">${esc(row.cells[7].data)}</div>`
         )
       },
       {
         id: 'kind',
         name: 'Type',
         width: '120px',
-        formatter: (v) => gridjs.html(kindBadge(v))
+        formatter: (v) => gridjs.html(`<span class="badge bg-${kindColor[v] || 'secondary'}-lt text-uppercase">${esc(v)}</span>`)
       },
       {
         id: 'latest_version',
         name: 'Versie',
-        width: '110px',
-        formatter: (v) => v || gridjs.html('<span class="zero">—</span>')
+        width: '120px',
+        formatter: (v) => gridjs.html(v ? `<code>${esc(v)}</code>` : muted('—'))
       },
       {
         id: 'supported_cores',
@@ -93,58 +118,59 @@
         width: '130px',
         // Sort by highest supported major so newest-supporting projects float up.
         sort: { compare: (a, b) => (b?.[b.length - 1] || 0) - (a?.[a.length - 1] || 0) },
-        formatter: (v) => {
-          if (!v || v.length === 0) return gridjs.html('<span class="zero">—</span>');
-          return gridjs.html(v.map(c => `<span class="core core-${c}">${c}</span>`).join(' '));
-        }
+        formatter: (v) => gridjs.html(!v || v.length === 0
+          ? muted('—')
+          : v.map(c => `<span class="badge bg-${coreColor[c] || 'secondary'}-lt font-monospace">${esc(c)}</span>`).join(' '))
       },
       {
         id: 'maintenance_status',
         name: 'Maintenance',
-        width: '160px',
-        formatter: (v) => gridjs.html(`<span class="${statusClass(v)}">${v || ''}</span>`)
+        width: '180px',
+        formatter: (v) => {
+          const c = maintenanceColor(v);
+          return gridjs.html(c
+            ? `<span class="d-inline-flex align-items-center"><span class="status-dot status-${c} me-2" aria-hidden="true"></span>${esc(v)}</span>`
+            : '');
+        }
       },
       {
         id: 'security_coverage',
         name: 'Security',
-        width: '110px',
-        formatter: (v) => gridjs.html(securityLabel(v))
+        width: '120px',
+        formatter: (v) => {
+          if (v === 'covered')     return gridjs.html('<span class="badge bg-green-lt" title="Covered by security advisory policy">✓ covered</span>');
+          if (v === 'not-covered') return gridjs.html('<span class="badge bg-red-lt" title="Not covered by SA policy">not covered</span>');
+          return '';
+        }
       },
       { id: 'url', hidden: true },
       { id: 'machine_name', hidden: true },
       {
         id: 'open_issues',
-        name: 'Open issues',
-        width: '110px',
-        formatter: (v, row) => {
-          if (v === 0) return gridjs.html('<span class="zero">0</span>');
-          const slug = row.cells[7].data;
-          return gridjs.html(`<a href="issues.html#project=${encodeURIComponent(slug)}">${v}</a>`);
-        }
+        name: 'Issues',
+        width: '90px',
+        formatter: (v, row) => gridjs.html(countLink(v, `issues.html#project=${encodeURIComponent(row.cells[7].data)}`))
       },
       {
         id: 'open_mrs',
-        name: "Open MR's",
-        width: '110px',
-        formatter: (v, row) => {
-          if (v === null) return gridjs.html('<span class="zero" title="mrs.js ontbreekt — run update-gitlab-mrs.sh">—</span>');
-          if (v === 0) return gridjs.html('<span class="zero">0</span>');
-          const slug = row.cells[7].data;
-          return gridjs.html(`<a href="mrs.html#project=${encodeURIComponent(slug)}">${v}</a>`);
-        }
+        name: "MR's",
+        width: '90px',
+        formatter: (v, row) => gridjs.html(v === null
+          ? '<span class="text-secondary" title="mrs.js ontbreekt — run update-gitlab-mrs.sh">—</span>'
+          : countLink(v, `mrs.html#project=${encodeURIComponent(row.cells[7].data)}`))
       },
       {
         id: 'issues_source',
-        name: 'Issues',
-        width: '110px',
+        name: 'Issue queue',
+        width: '120px',
         formatter: (v, row) => {
           const src = v || 'drupal.org';
-          const slug = row.cells[7].data;
+          const slug = encodeURIComponent(row.cells[7].data);
           const href = src === 'gitlab'
             ? `https://git.drupalcode.org/project/${slug}/-/issues`
             : `https://www.drupal.org/project/issues/${slug}`;
           return gridjs.html(
-            `<a href="${href}" target="_blank" rel="noopener" class="issues-source issues-source-${src === 'gitlab' ? 'gitlab' : 'drupal'}">${src}</a>`
+            `<a href="${href}" target="_blank" rel="noopener" class="badge ${src === 'gitlab' ? 'bg-orange-lt' : 'bg-secondary-lt'}">${esc(src)}</a>`
           );
         }
       },
@@ -152,38 +178,27 @@
         id: 'finalist_maintainers',
         name: 'Finalist maintainers',
         sort: { compare: (a, b) => (a?.length || 0) - (b?.length || 0) },
-        formatter: (v) => {
-          if (!v || v.length === 0) return '';
-          return gridjs.html(v.map(u => `<span class="maintainer">${u}</span>`).join(' '));
-        }
+        formatter: (v) => (!v || v.length === 0)
+          ? ''
+          : gridjs.html(`<div class="d-flex flex-wrap gap-1">${v.map(u => `<span class="badge bg-secondary-lt">${esc(u)}</span>`).join('')}</div>`)
       },
     ],
     data: allProjects,
-    sort: true,
-    search: { placeholder: 'Zoek in project-namen...' },
-    pagination: { limit: 25, summary: true },
-    language: {
-      search: { placeholder: 'Zoek in project-namen...' },
-      pagination: {
-        previous: 'Vorige', next: 'Volgende',
-        showing: 'Toont', of: 'van', to: 'tot', results: 'projecten'
-      },
-      noRecordsFound: 'Geen projecten gevonden',
-    }
   }).render(document.getElementById('table'));
 
-  // Filter logic.
-  const activeOnly   = document.getElementById('filter-active-only');
-  const sourceSelect = document.getElementById('filter-issues-source');
+  // ── Filters ────────────────────────────────────────────────────
+  const chips = document.getElementById('active-filters');
+  const issuesLabel = { '>0': 'met open issues', '=0': 'zonder open issues' };
+
   function applyFilters() {
     const k = kindSelect.value;
     const f = finalistSelect.value;
     const s = statSelect.value;
-    const i = document.getElementById('filter-issues').value;
+    const i = issuesSelect.value;
     const src = sourceSelect.value;
     const onlyActive = activeOnly.checked;
     const filtered = allProjects.filter(p => {
-      if (onlyActive && (p.status || 'active') !== 'active') return false;
+      if (onlyActive && !isActive(p)) return false;
       if (k && p.kind !== k) return false;
       if (f && !(p.finalist_maintainers || []).includes(f)) return false;
       if (s && p.maintenance_status !== s) return false;
@@ -193,13 +208,22 @@
       return true;
     });
     grid.updateConfig({ data: filtered }).forceRender();
+
+    const clear = (el) => () => { el.value = ''; applyFilters(); };
+    renderChips(chips, [
+      onlyActive && { label: 'Alleen actieve', clear: () => { activeOnly.checked = false; applyFilters(); } },
+      k   && { label: `Type: ${k}`, clear: clear(kindSelect) },
+      f   && { label: `Maintainer: ${f}`, clear: clear(finalistSelect) },
+      s   && { label: `Maintenance: ${s}`, clear: clear(statSelect) },
+      src && { label: `Issue queue: ${src}`, clear: clear(sourceSelect) },
+      i   && { label: `Projecten ${issuesLabel[i]}`, clear: clear(issuesSelect) },
+    ].filter(Boolean));
   }
 
-  [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues'), sourceSelect, activeOnly]
+  [kindSelect, finalistSelect, statSelect, issuesSelect, sourceSelect, activeOnly]
     .forEach(el => el.addEventListener('change', applyFilters));
   document.getElementById('filter-clear').addEventListener('click', () => {
-    [kindSelect, finalistSelect, statSelect, document.getElementById('filter-issues'), sourceSelect]
-      .forEach(el => el.value = '');
+    [kindSelect, finalistSelect, statSelect, issuesSelect, sourceSelect].forEach(el => { el.value = ''; });
     activeOnly.checked = false;
     applyFilters();
   });

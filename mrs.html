@@ -3,57 +3,86 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <title>Finalist Drupal modules — open merge requests</title>
-  <link href="vendor/gridjs/mermaid.min.css" rel="stylesheet" />
-  <link href="assets/css/issues.css" rel="stylesheet" />
-  <link href="assets/css/mrs.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open merge requests — Finalist Drupal contrib</title>
+  <script src="assets/js/tabler-theme.js"></script>
+  <link href="vendor/tabler/tabler.min.css" rel="stylesheet" />
+  <link href="assets/css/app.css" rel="stylesheet" />
 </head>
 <body>
-  <h1>Open merge requests — Finalist Drupal projecten</h1>
-  <div class="meta" id="meta">Data laden...</div>
+  <a class="visually-hidden-focusable skip-link" href="#main">Naar de inhoud</a>
+  <div class="page">
+    <header class="navbar navbar-expand-md d-print-none">
+      <div class="container-xl">
+        <span class="navbar-brand pe-3"><span class="brand-mark" aria-hidden="true">F</span>Finalist Drupal contrib</span>
+        <nav aria-label="Hoofdnavigatie">
+          <ul class="navbar-nav flex-row gap-1">
+            <li class="nav-item"><a class="nav-link" href="projects.html">Projecten</a></li>
+            <li class="nav-item"><a class="nav-link" href="issues.html">Open issues</a></li>
+            <li class="nav-item active"><a class="nav-link" href="mrs.html" aria-current="page">Open MR's</a></li>
+          </ul>
+        </nav>
+        <div class="ms-auto">
+          <button type="button" class="btn btn-ghost-secondary btn-sm" id="theme-toggle" aria-pressed="false">Donkere modus</button>
+        </div>
+      </div>
+    </header>
 
-  <nav>
-    <a href="projects.html">Projecten</a>
-    <a href="issues.html">Open issues</a>
-    <a href="mrs.html" class="current">Open MR's</a>
-  </nav>
+    <main class="page-wrapper" id="main">
+      <div class="page-header d-print-none">
+        <div class="container-xl">
+          <div class="page-pretitle">Overzicht</div>
+          <h1 class="page-title">Open merge requests</h1>
+          <div class="text-secondary mt-1" id="meta">Data laden...</div>
+        </div>
+      </div>
 
-  <div id="filters">
-    <label>
-      Project
-      <select id="filter-project"><option value="">Alle projecten</option></select>
-    </label>
-    <label>
-      Auteur
-      <select id="filter-author">
-        <option value="">Iedereen</option>
-        <option value="finalist">Finalist</option>
-        <option value="external">Extern</option>
-      </select>
-    </label>
-    <label>
-      Draft/Ready
-      <select id="filter-draft">
-        <option value="">Alle</option>
-        <option value="ready">Ready</option>
-        <option value="draft">Draft</option>
-      </select>
-    </label>
-    <label>
-      Merge status
-      <select id="filter-status"><option value="">Alle statussen</option></select>
-    </label>
-    <label class="checkbox">
-      <input type="checkbox" id="filter-hide-bots" checked>
-      Verberg bots
-    </label>
-    <button id="filter-clear" type="button">Filters wissen</button>
+      <div class="page-body">
+        <div class="container-xl">
+          <div class="row row-deck row-cards mb-3" id="stats"></div>
+
+          <section class="card" aria-labelledby="table-title">
+            <div class="card-header flex-wrap gap-2">
+              <h2 class="card-title" id="table-title">Merge requests</h2>
+              <div class="card-actions d-flex flex-wrap gap-2 align-items-center">
+                <label class="visually-hidden" for="filter-project">Project</label>
+                <select id="filter-project" class="form-select form-select-sm w-auto">
+                  <option value="">Alle projecten</option>
+                </select>
+                <label class="visually-hidden" for="filter-author">Auteur</label>
+                <select id="filter-author" class="form-select form-select-sm w-auto">
+                  <option value="">Alle auteurs</option>
+                  <option value="finalist">Finalist</option>
+                  <option value="external">Extern</option>
+                </select>
+                <label class="visually-hidden" for="filter-draft">Draft/Ready</label>
+                <select id="filter-draft" class="form-select form-select-sm w-auto">
+                  <option value="">Draft en ready</option>
+                  <option value="ready">Ready</option>
+                  <option value="draft">Draft</option>
+                </select>
+                <label class="visually-hidden" for="filter-status">Merge status</label>
+                <select id="filter-status" class="form-select form-select-sm w-auto">
+                  <option value="">Alle merge-statussen</option>
+                </select>
+                <label class="form-check form-check-inline mb-0">
+                  <input class="form-check-input" type="checkbox" id="filter-hide-bots" checked>
+                  <span class="form-check-label">Verberg bots</span>
+                </label>
+                <button id="filter-clear" type="button" class="btn btn-sm">Filters wissen</button>
+              </div>
+            </div>
+            <div id="active-filters" class="px-3 pt-3 d-flex flex-wrap gap-1" hidden></div>
+            <div id="table"></div>
+          </section>
+        </div>
+      </div>
+    </main>
   </div>
-
-  <div id="table"></div>
 
   <script src="mrs.js"></script>
   <script src="vendor/gridjs/gridjs.production.min.js"></script>
+  <script src="assets/js/common.js"></script>
   <script src="assets/js/mrs-init.js"></script>
 </body>
 </html>
