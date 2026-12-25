@@ -6,7 +6,7 @@
     "vendor": "node scripts/vendor.mjs"
   },
   "dependencies": {
-    "@tabler/core": "1.8.4",
+    "@tabler/core": "1.8.6",
     "gridjs": "6.2.0"
   }
 }

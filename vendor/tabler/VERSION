@@ -1,5 +1,5 @@
-Tabler 1.8.4 (MIT)
-Source: npm package @tabler/core@1.8.4 (dist/css/tabler.min.css)
+Tabler 1.8.6 (MIT)
+Source: npm package @tabler/core@1.8.6 (dist/css/tabler.min.css)
 Written by scripts/vendor.mjs: do not edit by hand.
 
 Only the CSS is vendored; Tabler's JS (Bootstrap bundle) is not needed.
